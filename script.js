@@ -1,4 +1,7 @@
 const THEME_STORAGE_KEY = "selectedTheme";
+const LANG_STORAGE_KEY = "selectedLanguage";
+const MAX_TRANSLATE_RETRIES = 20;
+let translateRetryCount = 0;
 
 function safeStorageGet(key) {
   try {
@@ -46,6 +49,37 @@ function applyTheme(theme) {
   syncMetaThemeColor(getEffectiveTheme());
 }
 
+function normalizeSupportedLang(raw) {
+  const clean = String(raw || "").trim();
+  if (!clean) return "es";
+  const lower = clean.toLowerCase();
+  if (lower.indexOf("pt") === 0) return "pt-BR";
+  const short = lower.slice(0, 2);
+  const allowed = ["es", "en", "fr", "de", "it"];
+  return allowed.indexOf(short) !== -1 ? short : "en";
+}
+
+function getDocumentSourceLang() {
+  const htmlLang = (document.documentElement.getAttribute("lang") || "es").toLowerCase();
+  if (htmlLang.indexOf("pt") === 0) return "pt";
+  if (htmlLang.indexOf("en") === 0) return "en";
+  return "es";
+}
+
+function resolveGoogleComboValue(combo, targetLang) {
+  if (!combo || !targetLang) return targetLang;
+  const options = Array.prototype.map.call(combo.options || [], function (o) {
+    return o.value;
+  });
+  if (options.indexOf(targetLang) !== -1) return targetLang;
+  if (targetLang.toLowerCase().indexOf("pt") === 0 && options.indexOf("pt") !== -1) {
+    return "pt";
+  }
+  const short = targetLang.slice(0, 2).toLowerCase();
+  if (options.indexOf(short) !== -1) return short;
+  return targetLang;
+}
+
 // Aplicar preferencia guardada de inmediato para evitar parpadeos
 applyTheme(safeStorageGet(THEME_STORAGE_KEY));
 
@@ -54,44 +88,46 @@ window.googleTranslateElementInit = function () {
   const g = window.google;
   if (g && g.translate && g.translate.TranslateElement) {
     window._googleTranslateElement = new g.translate.TranslateElement({
-      pageLanguage: 'es',
+      pageLanguage: getDocumentSourceLang(),
+      includedLanguages: "es,en,fr,pt,de,it",
       autoDisplay: false
-    }, 'google_translate_element');
+    }, "google_translate_element");
   }
 
-  // Espera hasta que el widget esté listo
-  setTimeout(triggerTranslation, 1000);
+  translateRetryCount = 0;
+  setTimeout(triggerTranslation, 600);
 };
 
 function triggerTranslation() {
-  const googleCombo = document.querySelector('.goog-te-combo');
+  const googleCombo = document.querySelector(".goog-te-combo");
   if (!googleCombo) {
-    setTimeout(triggerTranslation, 500);
+    if (translateRetryCount < MAX_TRANSLATE_RETRIES) {
+      translateRetryCount += 1;
+      setTimeout(triggerTranslation, 500);
+    }
     return;
   }
 
-  const savedLang = safeStorageGet("selectedLanguage");
-  if (savedLang) {
-    googleCombo.value = savedLang;
-  } else {
-    let userLang = (navigator.language || "en").slice(0, 2);
-    const allowedLanguages = ["es", "en", "fr", "pt-BR", "de", "it"];
-    if (!allowedLanguages.includes(userLang)) {
-      userLang = "en";
-    }
-    googleCombo.value = userLang;
-  }
+  const savedLang = safeStorageGet(LANG_STORAGE_KEY);
+  const targetLang = savedLang
+    ? normalizeSupportedLang(savedLang)
+    : normalizeSupportedLang(navigator.language || "es");
 
-  googleCombo.dispatchEvent(new Event('change', { bubbles: true }));
+  const resolvedValue = resolveGoogleComboValue(googleCombo, targetLang);
+  const sourceLang = getDocumentSourceLang();
+  if (resolvedValue && resolvedValue !== sourceLang) {
+    googleCombo.value = resolvedValue;
+    googleCombo.dispatchEvent(new Event("change", { bubbles: true }));
+  }
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-  const selectElement = document.getElementById('custom_translate');
-  const wrapper = document.getElementById('custom_translate_wrapper');
+  const selectElement = document.getElementById("custom_translate");
+  const wrapper = document.getElementById("custom_translate_wrapper");
 
-  const savedLang = safeStorageGet("selectedLanguage");
+  const savedLang = safeStorageGet(LANG_STORAGE_KEY);
   if (selectElement && savedLang) {
-    selectElement.value = savedLang;
+    selectElement.value = normalizeSupportedLang(savedLang);
   }
 
   const THEME_LABELS = {
@@ -104,32 +140,29 @@ document.addEventListener("DOMContentLoaded", function () {
   };
 
   function getActiveLang() {
-    if (selectElement && selectElement.value) return selectElement.value;
-    const stored = safeStorageGet("selectedLanguage");
-    if (stored) return stored;
-    const nav = (navigator.language || "es").toLowerCase();
-    if (nav.startsWith("pt")) return "pt-BR";
-    const short = nav.slice(0, 2);
-    return THEME_LABELS[short] ? short : "es";
+    if (selectElement && selectElement.value) return normalizeSupportedLang(selectElement.value);
+    const stored = safeStorageGet(LANG_STORAGE_KEY);
+    if (stored) return normalizeSupportedLang(stored);
+    return normalizeSupportedLang(navigator.language || "es");
   }
 
   const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
   const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
 
-  let themeBtn = document.getElementById('theme_toggle');
+  let themeBtn = document.getElementById("theme_toggle");
   if (wrapper && !themeBtn) {
-    themeBtn = document.createElement('button');
-    themeBtn.id = 'theme_toggle';
-    themeBtn.type = 'button';
-    themeBtn.className = 'theme-toggle notranslate';
+    themeBtn = document.createElement("button");
+    themeBtn.id = "theme_toggle";
+    themeBtn.type = "button";
+    themeBtn.className = "theme-toggle notranslate";
 
-    const iconSlot = document.createElement('span');
-    iconSlot.className = 'theme-toggle-icon';
-    iconSlot.style.display = 'inline-flex';
-    iconSlot.setAttribute('aria-hidden', 'true');
+    const iconSlot = document.createElement("span");
+    iconSlot.className = "theme-toggle-icon";
+    iconSlot.style.display = "inline-flex";
+    iconSlot.setAttribute("aria-hidden", "true");
 
-    const textSlot = document.createElement('span');
-    textSlot.className = 'theme-toggle-label';
+    const textSlot = document.createElement("span");
+    textSlot.className = "theme-toggle-label";
 
     themeBtn.appendChild(iconSlot);
     themeBtn.appendChild(textSlot);
@@ -144,12 +177,12 @@ document.addEventListener("DOMContentLoaded", function () {
       iconSlot.innerHTML = isDark ? SUN_SVG : MOON_SVG;
       textSlot.textContent = isDark ? dict.toLight : dict.toDark;
       const aria = isDark ? dict.ariaLight : dict.ariaDark;
-      themeBtn.setAttribute('aria-label', aria);
-      themeBtn.setAttribute('title', aria);
-      themeBtn.setAttribute('aria-pressed', String(isDark));
+      themeBtn.setAttribute("aria-label", aria);
+      themeBtn.setAttribute("title", aria);
+      themeBtn.setAttribute("aria-pressed", String(isDark));
     }
 
-    themeBtn.addEventListener('click', function () {
+    themeBtn.addEventListener("click", function () {
       const next = getEffectiveTheme() === "dark" ? "light" : "dark";
       safeStorageSet(THEME_STORAGE_KEY, next);
       applyTheme(next);
@@ -173,19 +206,20 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   if (selectElement) {
-    selectElement.addEventListener('change', function () {
-      const lang = this.value;
-      if (!lang) return;
+    selectElement.addEventListener("change", function () {
+      const rawLang = this.value;
+      if (!rawLang) return;
+      const lang = normalizeSupportedLang(rawLang);
 
-      safeStorageSet("selectedLanguage", lang);
+      safeStorageSet(LANG_STORAGE_KEY, lang);
       if (themeBtn && themeBtn._renderThemeButton) {
         themeBtn._renderThemeButton();
       }
 
-      const googleCombo = document.querySelector('.goog-te-combo');
+      const googleCombo = document.querySelector(".goog-te-combo");
       if (googleCombo) {
-        googleCombo.value = lang;
-        googleCombo.dispatchEvent(new Event('change', { bubbles: true }));
+        googleCombo.value = resolveGoogleComboValue(googleCombo, lang);
+        googleCombo.dispatchEvent(new Event("change", { bubbles: true }));
       }
     });
   }

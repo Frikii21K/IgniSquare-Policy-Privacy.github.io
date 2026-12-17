@@ -3,72 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Página de Do Not Sell My Personal Information - CCPA/CPRA">
+  <meta name="description" content="No vendemos datos personales – CCPA / CPRA – StepVital (IgniSquare)">
   <meta name="theme-color" content="#ffffff">
-  <title>No vendo datos personales / Do Not Sell My Personal Information</title>
-  
+  <title>No vendo datos personales / Do Not Sell My Personal Information – StepVital</title>
+
   <!-- Fuente Material Design -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Contenedor del widget de Google Translate, ocultado fuera de pantalla -->
   <div id="google_translate_element"></div>
 
-<!-- Custom Widget de Traducción -->
-<div id="custom_translate_wrapper">
-  <select id="custom_translate">
-    <option value="">🌍 Idiomas</option>
-    <option value="es">Español</option>
-    <option value="en">Inglés</option>
-    <option value="fr">Francés</option>
-    <option value="pt-BR">Português (Brasil)</option>
-    <option value="de">Alemán</option>
-    <option value="it">Italiano</option>
-  </select>
-</div>
+  <div id="custom_translate_wrapper">
+    <select id="custom_translate">
+      <option value="">🌍 Idiomas</option>
+      <option value="es">Español</option>
+      <option value="en">Inglés</option>
+      <option value="fr">Francés</option>
+      <option value="pt-BR">Português (Brasil)</option>
+      <option value="de">Alemán</option>
+      <option value="it">Italiano</option>
+    </select>
+  </div>
 
   <main class="policy-container">
-    <h1 class="policy-title">No vendo datos personales</h1>
+    <h1 class="policy-title">No vendemos ni compartimos datos personales</h1>
+    <p class="policy-text"><strong>Aplicación:</strong> StepVital (IgniSquare) · <strong>Última actualización:</strong> 10/12/2026</p>
 
     <section>
       <p class="policy-text">
-        En cumplimiento con la California Consumer Privacy Act (CCPA) y la California Privacy Rights Act (CPRA), 
-        informamos que <strong>actualmente no vendemos, alquilamos ni compartimos datos personales</strong> de nuestros usuarios con terceros para fines comerciales.
+        En cumplimiento con la California Consumer Privacy Act (CCPA) y la California Privacy Rights Act (CPRA), informamos de manera expresa que en <strong>StepVital</strong> (operado por <strong>IgniSquare</strong>) <strong>no vendemos, alquilamos ni compartimos datos personales ni datos de salud o actividad física</strong> con terceros para fines comerciales ni de publicidad dirigida.
       </p>
       <p class="policy-text">
-        No obstante, si en el futuro llegásemos a vender información personal, los residentes de California podrán ejercer su derecho de exclusión (“opt-out”) 
-        a través de este mismo enlace.  
+        StepVital es una aplicación <strong>100 % libre de anuncios</strong>, no recopila el Identificador de Publicidad de Android (<code>AD_ID</code>) y almacena tu actividad física de manera predeterminada en tu propio dispositivo.
       </p>
-      <h2 class="policy-section-title">¿Cómo ejercer mis derechos?</h2>
+
+      <h2 class="policy-section-title">¿Cómo ejercer tus derechos bajo CCPA / CPRA?</h2>
       <p class="policy-text">
-        Si eres residente de California y deseas:
+        Si resides en California y deseas:
       </p>
       <ul class="policy-list">
-        <li>Solicitar confirmación de que no vendemos tus datos personales.</li>
-        <li>Optar por no participar en la venta de información personal (en caso de que la venta estuviera activa en el futuro).</li>
-        <li>Solicitar la eliminación de tus datos o cualquier otro derecho que establece la CCPA/CPRA.</li>
+        <li>Solicitar confirmación escrita de que no vendemos ni compartimos tus datos personales con fines comerciales.</li>
+        <li>Conocer, exportar o eliminar cualquier información asociada opcionalmente a tu cuenta en la nube (también disponible al instante dentro de la app en <em>Ajustes → Ajustes de Privacidad → Eliminar cuenta</em>).</li>
+        <li>Ejercer cualquier otro derecho reconocido por la normativa CCPA/CPRA sin recibir trato discriminatorio.</li>
       </ul>
       <p class="policy-text">
-        Por favor, escríbenos a la siguiente dirección de correo electrónico y atenderemos tu solicitud en un plazo máximo de 45 días, según lo exige la ley:
+        Escríbenos y atenderemos tu solicitud verificada en un plazo máximo de <strong>45 días</strong> conforme a la ley:
       </p>
       <ul class="policy-list">
         <li><strong>Email de contacto:</strong> <a href="mailto:ignisquare@gmail.com">ignisquare@gmail.com</a></li>
       </ul>
-      <p class="policy-text">
-        A través de este medio podremos verificar tu identidad, confirmar que no estamos vendiendo tu información y, de ser necesario en el futuro, procesar tu solicitud de exclusión.  
-      </p>
     </section>
-
-    <p class="policy-text">
-  <strong>Nota sobre la Liga Semanal:</strong> los datos generados por la participación en la Liga Semanal de StepVital — incluyendo el perfil público de comunidad, el ranking semanal, el XP acumulado y las reacciones recibidas — son tratados exclusivamente para el funcionamiento de la funcionalidad competitiva dentro de la app y no son vendidos, alquilados, compartidos ni utilizados con fines publicitarios o comerciales por parte de IgniSquare. El acceso a estos datos en Firestore está restringido a participantes autenticados de la propia aplicación.
-</p>
-    
   </main>
 
-  <!-- Nuestro script personalizado -->
   <script src="script.js"></script>
-  <!-- Script de Google Translate para inicializar el widget -->
   <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
